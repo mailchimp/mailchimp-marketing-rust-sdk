@@ -1,3 +1,19 @@
+// Copyright © 2026 Intuit Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// SPDX-License-Identifier: Apache-2.0
+
 pub use crate::prelude::*;
 
 /// List settings for the campaign.
@@ -9,6 +25,9 @@ pub struct CreateCampaignsRequestRecipients {
     /// An object representing all segmentation options. This object should contain a `saved_segment_id` to use an existing segment, or you can create a new segment by including both `match` and `conditions` options.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub segment_opts: Option<CreateCampaignsRequestRecipientsSegmentOpts>,
+    /// The target and excluded segments for the new campaign. If `segment_opts` is sent too, as when another campaign's GET recipients are copied, it must describe the target these segments give the campaign, or the request returns an error. Up to 10 segments in each list.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub segments: Option<CreateCampaignsRequestRecipientsSegments>,
 }
 
 impl CreateCampaignsRequestRecipients {
@@ -22,6 +41,7 @@ impl CreateCampaignsRequestRecipients {
 pub struct CreateCampaignsRequestRecipientsBuilder {
     list_id: Option<String>,
     segment_opts: Option<CreateCampaignsRequestRecipientsSegmentOpts>,
+    segments: Option<CreateCampaignsRequestRecipientsSegments>,
 }
 
 impl CreateCampaignsRequestRecipientsBuilder {
@@ -35,6 +55,11 @@ impl CreateCampaignsRequestRecipientsBuilder {
         self
     }
 
+    pub fn segments(mut self, value: CreateCampaignsRequestRecipientsSegments) -> Self {
+        self.segments = Some(value);
+        self
+    }
+
     /// Consumes the builder and constructs a [`CreateCampaignsRequestRecipients`].
     /// This method will fail if any of the following fields are not set:
     /// - [`list_id`](CreateCampaignsRequestRecipientsBuilder::list_id)
@@ -44,6 +69,7 @@ impl CreateCampaignsRequestRecipientsBuilder {
                 .list_id
                 .ok_or_else(|| BuildError::missing_field("list_id"))?,
             segment_opts: self.segment_opts,
+            segments: self.segments,
         })
     }
 }

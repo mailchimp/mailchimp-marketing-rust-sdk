@@ -1,3 +1,19 @@
+// Copyright © 2026 Intuit Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// SPDX-License-Identifier: Apache-2.0
+
 pub use crate::prelude::*;
 
 /// Information about a specific connected site.
@@ -18,6 +34,12 @@ pub struct ConnectedSite {
     /// The unique identifier for the site.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub foreign_id: Option<String>,
+    /// Whether the Mailchimp tracking pixel is enabled for this connected site.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub is_pixel_enabled: Option<bool>,
+    /// The unique identifier for the list associated with the connected site, if any. Required before enabling the Mailchimp tracking pixel.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub list_id: Option<String>,
     /// The platform of the connected site.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub platform: Option<String>,
@@ -47,6 +69,8 @@ pub struct ConnectedSiteBuilder {
     created_at: Option<DateTime<FixedOffset>>,
     domain: Option<String>,
     foreign_id: Option<String>,
+    is_pixel_enabled: Option<bool>,
+    list_id: Option<String>,
     platform: Option<String>,
     site_script: Option<ConnectedSiteSiteScript>,
     store_id: Option<String>,
@@ -71,6 +95,16 @@ impl ConnectedSiteBuilder {
 
     pub fn foreign_id(mut self, value: impl Into<String>) -> Self {
         self.foreign_id = Some(value.into());
+        self
+    }
+
+    pub fn is_pixel_enabled(mut self, value: bool) -> Self {
+        self.is_pixel_enabled = Some(value);
+        self
+    }
+
+    pub fn list_id(mut self, value: impl Into<String>) -> Self {
+        self.list_id = Some(value.into());
         self
     }
 
@@ -101,6 +135,8 @@ impl ConnectedSiteBuilder {
             created_at: self.created_at,
             domain: self.domain,
             foreign_id: self.foreign_id,
+            is_pixel_enabled: self.is_pixel_enabled,
+            list_id: self.list_id,
             platform: self.platform,
             site_script: self.site_script,
             store_id: self.store_id,

@@ -773,7 +773,7 @@ async fn main() {
 <dl>
 <dd>
 
-**data_mode:** `Option<CreateAudienceContactRequestDataMode>` — Indicates the data processing mode. In `historical` mode, contact data changes do not trigger automations or webhooks. In `live mode`, such changes do trigger them.
+**data_mode:** `Option<CreateAudienceContactRequestDataMode>` — Indicates the data processing mode. In `historical` mode, contact data changes do not trigger automations, webhooks or single opt-in or double opt-in workflows. In `live` mode, such changes do trigger them.
     
 </dd>
 </dl>
@@ -873,6 +873,81 @@ async fn main() {
 <dd>
 
 **exclude_fields:** `Option<String>` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.audiences.<a href="/src/api/resources/audiences/client.rs">delete_audience_contact</a>(audience_id: String, contact_id: String) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Deletes a contact from the specified audience. This action is permanent and cannot be undone. Before calling this endpoint, you are responsible for exporting any contact or audience data you may need to retain. A successful request returns 204 No Content with an empty body. This endpoint removes the contact from the audience but is not designed to address data subject erasure requests, and the contact can be added or imported again later. If you need to permanently delete a contact's personal data and prevent the contact from being re-imported, use Delete list member (POST /3.0/lists/{list_id}/members/{subscriber_hash}/actions/delete-permanent).
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .audiences
+        .delete_audience_contact(&"audience_id".to_string(), &"contact_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**audience_id:** `String` — The unique ID for the audience.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**contact_id:** `String` — A unique identifier for the contact, which can be a Mailchimp contact ID or a channel hash. A channel hash must follow the format email:[md5_hash] (where the hash is the MD5 of the lowercased email address) or sms:[sha256_hash] (where the hash is the SHA256 of the E.164-formatted phone number).
     
 </dd>
 </dl>
@@ -1010,7 +1085,7 @@ async fn main() {
 <dl>
 <dd>
 
-**data_mode:** `Option<PatchAudienceContactRequestDataMode>` — Indicates the data processing mode. In `historical` mode, contact data changes do not trigger automations or webhooks. In `live mode`, such changes do trigger them.
+**data_mode:** `Option<PatchAudienceContactRequestDataMode>` — Indicates the data processing mode. In `historical` mode, contact data changes do not trigger automations, webhooks or single opt-in or double opt-in workflows. In `live` mode, such changes do trigger them.
     
 </dd>
 </dl>
@@ -1169,6 +1244,829 @@ async fn main() {
 <dd>
 
 **contact_id:** `String` — The unique id for the contact.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+## Segments
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">get_segment_list</a>(count: Option&lt;Option&lt;i64&gt;&gt;, cursor: Option&lt;Option&lt;String&gt;&gt;, list_id: Option&lt;String&gt;, sort_field: Option&lt;Option&lt;GetSegmentListRequestSortField&gt;&gt;, sort_dir: Option&lt;Option&lt;GetSegmentListRequestSortDir&gt;&gt;) -> Result&lt;GetSegmentListResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the segments of a list. The response contains only metadata. It includes advanced segments and read-only segments that other Mailchimp tools made, for example Google Analytics segments and segments from the AI segment builder. The `read_only` property of each segment shows if you can update it.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .get_segment_list(
+            &GetSegmentListQueryRequest {
+                list_id: "list_id".to_string(),
+                fields: vec![],
+                exclude_fields: vec![],
+                count: None,
+                cursor: None,
+                sort_field: None,
+                sort_dir: None,
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**fields:** `Option<String>` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `Option<String>` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**count:** `Option<i64>` — The number of segments to return. The default is 10. Use a whole number from 1 to 1000. If you use a different value, the API returns a 400 error. The API does not change the value.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `Option<String>` — To get the next page of segments, set `cursor` to the `next_cursor` value from the previous response. Do not make or change a cursor value. If you do, pagination can stop without notice. To get the first page, do not include `cursor`. If a response does not contain `next_cursor`, there are no more pages. If segments are created or deleted while you get the pages, the response can skip or repeat a segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique ID of the list to get segments from.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_field:** `Option<GetSegmentListRequestSortField>` — The field to sort the segments by.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**sort_dir:** `Option<GetSegmentListRequestSortDir>` — The sort direction. The default is DESC. Use ASC or DESC. The value is not case-sensitive. If you use a different value, the API returns a 400 error.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">create_segment</a>(request: CreateSegmentRequest) -> Result&lt;CreateSegmentResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Create an advanced segment from a segment definition. The account's plan must include advanced segmentation. If it does not, the API returns a 403 error.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .create_segment(
+            &CreateSegmentRequest {
+                definition: SegmentDefinition {
+                    conditions: vec![HashMap::from([
+                        ("field".to_string(), serde_json::json!("merge0")),
+                        ("op".to_string(), serde_json::json!("contains")),
+                        ("value".to_string(), serde_json::json!(["yahoo.com"])),
+                    ])],
+                    contacts: Some(SegmentDefinitionContacts {
+                        email: Some(SegmentDefinitionContactsEmail {
+                            marketing: Some(vec![SegmentDefinitionContactsEmailMarketingItem {
+                                sendable: true,
+                                ..Default::default()
+                            }]),
+                            ..Default::default()
+                        }),
+                        ..Default::default()
+                    }),
+                    extra: None,
+                    field: None,
+                    filters: None,
+                    location: None,
+                    r#match: SegmentDefinitionMatch::All,
+                    op: None,
+                    schema_version: Some(2),
+                    value: None,
+                    value_op: None,
+                },
+                list_id: "a1b2c3d4e5".to_string(),
+                name: "Example Segment".to_string(),
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**definition:** `SegmentDefinition` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique ID of the list that contains the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `String` — The name of the segment.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">get_segment</a>(segment_id: String) -> Result&lt;GetSegmentResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the metadata of a segment. If the segment is not read-only, the response also contains its definition. Read-only segments do not have a definition.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .get_segment(
+            &"segment_id".to_string(),
+            &SegmentsGetSegmentQueryRequest {
+                fields: vec![],
+                exclude_fields: vec![],
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fields:** `Option<String>` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `Option<String>` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">delete_segment</a>(segment_id: String) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Delete an advanced segment. You cannot delete a read-only segment.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .delete_segment(&"segment_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">update_segment</a>(segment_id: String, request: UpdateSegmentRequest) -> Result&lt;UpdateSegmentResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update the name, the definition, or both of an advanced segment. You cannot update a read-only segment. The account's plan must include advanced segmentation. If it does not, the API returns a 403 error. You cannot change `list_id` or `read_only`. If a request includes one of them, the API returns a 400 error.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .update_segment(
+            &"segment_id".to_string(),
+            &UpdateSegmentRequest {
+                ..Default::default()
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**definition:** `Option<SegmentDefinition>` 
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**name:** `Option<String>` — The name of the segment.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">create_segment_snapshot</a>(segment_id: String) -> Result&lt;CreateSegmentSnapshotResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Start a snapshot of the members of a segment. The API makes the snapshot in the background. Use Get Segment Snapshot to see its status. To snapshot an advanced segment, the account's plan must include advanced segmentation. If it does not, the API returns a 403 error. Other types of segment do not need advanced segmentation.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .create_segment_snapshot(&"segment_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">get_segment_snapshot</a>(segment_id: String, snapshot_id: String) -> Result&lt;GetSegmentSnapshotResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the status of a segment snapshot.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .get_segment_snapshot(&"segment_id".to_string(), &"snapshot_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**snapshot_id:** `String` — The unique id for the snapshot.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">get_segment_snapshot_contact_id_list</a>(segment_id: String, snapshot_id: String, count: Option&lt;Option&lt;i64&gt;&gt;, limit: Option&lt;Option&lt;i64&gt;&gt;, cursor: Option&lt;Option&lt;String&gt;&gt;) -> Result&lt;GetSegmentSnapshotContactIdListResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the contact IDs of the members in a segment snapshot, one page at a time.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .get_segment_snapshot_contact_id_list(
+            &"segment_id".to_string(),
+            &"snapshot_id".to_string(),
+            &GetSegmentSnapshotContactIdListQueryRequest {
+                fields: vec![],
+                exclude_fields: vec![],
+                count: None,
+                limit: None,
+                cursor: None,
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**snapshot_id:** `String` — The unique id for the snapshot.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**fields:** `Option<String>` — A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**exclude_fields:** `Option<String>` — A comma-separated list of fields to exclude. Reference parameters of sub-objects with dot notation.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**count:** `Option<i64>` — The number of records to return. Default value is 10. Maximum value is 1000
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**limit:** `Option<i64>` — The number of members to return in one page. The default is 1000. The maximum is 100000.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**cursor:** `Option<String>` — Paginate through a collection of records by setting the `cursor` parameter to a `next_cursor` attribute returned by a previous request. Default value fetches the first "page" of results.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.segments.<a href="/src/api/resources/segments/client.rs">get_segment_count</a>(segment_id: String) -> Result&lt;GetSegmentCountResponse, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Get the current number of members in a segment. If there is no recent count, the API calculates a new count. The request waits until the count is complete.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .segments
+        .get_segment_count(&"segment_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**segment_id:** `String` — The unique id for the segment.
     
 </dd>
 </dl>
@@ -5240,7 +6138,7 @@ async fn main() {
         .create_action_test(
             &"campaign_id".to_string(),
             &CreateActionTestCampaignsRequest {
-                send_type: CreateActionTestCampaignsRequestSendType::HTML,
+                send_type: CreateActionTestCampaignsRequestSendType::Html,
                 test_emails: vec!["test_emails".to_string()],
             },
             None,
@@ -6078,7 +6976,7 @@ async fn main() {
 </dl>
 </details>
 
-## ConnectedSites
+## connected-sites
 <details><summary><code>client.connected_sites.<a href="/src/api/resources/connected_sites/client.rs">list</a>(count: Option&lt;Option&lt;i64&gt;&gt;, offset: Option&lt;Option&lt;i64&gt;&gt;) -> Result&lt;ListConnectedSitesResponse, ApiError&gt;</code></summary>
 <dl>
 <dd>
@@ -6220,6 +7118,7 @@ async fn main() {
             &CreateConnectedSitesRequest {
                 domain: "example.com".to_string(),
                 foreign_id: "MC001".to_string(),
+                list_id: None,
             },
             None,
         )
@@ -6248,6 +7147,14 @@ async fn main() {
 <dd>
 
 **foreign_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `Option<String>` — The unique identifier for the list associated with the connected site. Optional on create. Required before enabling the Mailchimp tracking pixel.
     
 </dd>
 </dl>
@@ -6416,6 +7323,87 @@ async fn main() {
 </dl>
 </details>
 
+<details><summary><code>client.connected_sites.<a href="/src/api/resources/connected_sites/client.rs">patch_connected_sites_id</a>(connected_site_id: String, request: PatchConnectedSitesIdRequest) -> Result&lt;ConnectedSite, ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Update a connected site. Only `list_id` can be updated. If the Mailchimp tracking pixel is enabled, its settings are refreshed to use the new list. If that refresh fails, the `list_id` change is kept and an error is returned; retrying the request is safe.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .connected_sites
+        .patch_connected_sites_id(
+            &"connected_site_id".to_string(),
+            &PatchConnectedSitesIdRequest {
+                list_id: "1a2df69511".to_string(),
+            },
+            None,
+        )
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**connected_site_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+
+<dl>
+<dd>
+
+**list_id:** `String` — The unique identifier for the list associated with the connected site. Required before enabling the Mailchimp tracking pixel. Can only be set for connected sites that aren't linked to an e-commerce store.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
 <details><summary><code>client.connected_sites.<a href="/src/api/resources/connected_sites/client.rs">create_action_verify_script_installation</a>(connected_site_id: String) -> Result&lt;(), ApiError&gt;</code></summary>
 <dl>
 <dd>
@@ -6455,6 +7443,140 @@ async fn main() {
     client
         .connected_sites
         .create_action_verify_script_installation(&"connected_site_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**connected_site_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connected_sites.<a href="/src/api/resources/connected_sites/client.rs">post_connected_sites_id_actions_enable_pixel</a>(connected_site_id: String) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Enable the Mailchimp tracking pixel for a connected site. The connected site should have an associated list (`list_id`, set when creating or updating the connected site); enabling may fail with a 400 error if no list is associated.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .connected_sites
+        .post_connected_sites_id_actions_enable_pixel(&"connected_site_id".to_string(), None)
+        .await;
+}
+```
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### ⚙️ Parameters
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+**connected_site_id:** `String` — The unique identifier for the site.
+    
+</dd>
+</dl>
+</dd>
+</dl>
+
+
+</dd>
+</dl>
+</details>
+
+<details><summary><code>client.connected_sites.<a href="/src/api/resources/connected_sites/client.rs">post_connected_sites_id_actions_disable_pixel</a>(connected_site_id: String) -> Result&lt;(), ApiError&gt;</code></summary>
+<dl>
+<dd>
+
+#### 📝 Description
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+Disable the Mailchimp tracking pixel for a connected site.
+</dd>
+</dl>
+</dd>
+</dl>
+
+#### 🔌 Usage
+
+<dl>
+<dd>
+
+<dl>
+<dd>
+
+```rust
+use mailchimp_marketing::prelude::*;
+
+#[tokio::main]
+async fn main() {
+    let config = ClientConfig {
+        token: Some("<token>".to_string()),
+        ..Default::default()
+    };
+    let client = MailchimpClient::new(config).expect("Failed to build client");
+    client
+        .connected_sites
+        .post_connected_sites_id_actions_disable_pixel(&"connected_site_id".to_string(), None)
         .await;
 }
 ```
@@ -7943,7 +9065,7 @@ async fn main() {
                     id: "id".to_string(),
                     ..Default::default()
                 },
-                id: CreateStoreCartEcommerceRequestID::String("id".to_string()),
+                id: CreateStoreCartEcommerceRequestId::String("id".to_string()),
                 lines: vec![CreateStoreCartEcommerceRequestLinesItem {
                     id: "id".to_string(),
                     price: CreateStoreCartEcommerceRequestLinesItemPrice::Double(1.1),
@@ -11267,7 +12389,7 @@ async fn main() {
             &EcommerceStoresOrdersPost {
                 description: None,
                 handle: None,
-                id: EcommerceStoresOrdersPostID::String("id".to_string()),
+                id: EcommerceStoresOrdersPostId::String("id".to_string()),
                 image_url: None,
                 images: None,
                 published_at_foreign: None,
@@ -11276,7 +12398,7 @@ async fn main() {
                 url: None,
                 variants: vec![EcommerceStoresOrdersPostVariantsItem {
                     backorders: None,
-                    id: EcommerceStoresOrdersPostVariantsItemID::String("id".to_string()),
+                    id: EcommerceStoresOrdersPostVariantsItemId::String("id".to_string()),
                     image_url: None,
                     inventory_quantity: None,
                     price: None,
@@ -11458,7 +12580,7 @@ async fn main() {
             &"store_id".to_string(),
             &"product_id".to_string(),
             &UpsertStoreProductEcommerceRequest {
-                id: UpsertStoreProductEcommerceRequestID::String("id".to_string()),
+                id: UpsertStoreProductEcommerceRequestId::String("id".to_string()),
                 description: None,
                 handle: None,
                 image_url: None,
@@ -12536,7 +13658,7 @@ async fn main() {
             &"store_id".to_string(),
             &"product_id".to_string(),
             &CreateStoreProductVariantEcommerceRequest {
-                id: CreateStoreProductVariantEcommerceRequestID::String("id".to_string()),
+                id: CreateStoreProductVariantEcommerceRequestId::String("id".to_string()),
                 title: "Cat Hat".to_string(),
                 backorders: None,
                 image_url: None,
@@ -20901,7 +22023,7 @@ async fn main() {
             &"list_id".to_string(),
             &"subscriber_hash".to_string(),
             &CreateMemberNoteListsRequest {
-                ..Default::default()
+                note: "note".to_string(),
             },
             None,
         )
@@ -20937,7 +22059,7 @@ async fn main() {
 <dl>
 <dd>
 
-**note:** `Option<String>` — The content of the note. Note length is limited to 1,000 characters.
+**note:** `String` — The content of the note. Note length is limited to 1,000 characters.
     
 </dd>
 </dl>
@@ -22391,7 +23513,7 @@ async fn main() {
         .get_segment(
             &"list_id".to_string(),
             &"segment_id".to_string(),
-            &GetSegmentQueryRequest {
+            &ListsGetSegmentQueryRequest {
                 fields: vec![],
                 exclude_fields: vec![],
                 include_cleaned: None,
@@ -28325,7 +29447,7 @@ async fn main() {
         .create(
             &CreateSmsCampaignsRequest {
                 name: "name".to_string(),
-                list_id: None,
+                list_id: 1,
                 folder_id: None,
                 segments: None,
                 excluded_segments: None,
@@ -28356,7 +29478,7 @@ async fn main() {
 <dl>
 <dd>
 
-**list_id:** `Option<i64>` — The numeric ID of the list to send the campaign to.
+**list_id:** `i64` — The numeric ID of the list to send the campaign to.
     
 </dd>
 </dl>

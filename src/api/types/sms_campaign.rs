@@ -1,3 +1,19 @@
+// Copyright © 2026 Intuit Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// SPDX-License-Identifier: Apache-2.0
+
 pub use crate::prelude::*;
 
 /// A single SMS campaign.
@@ -56,6 +72,9 @@ pub struct SmsCampaign {
     /// The segment IDs excluded from receiving this campaign.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub excluded_segments: Option<Vec<i64>>,
+    /// The campaign's targeting with each segment's type. `regular` covers tags and saved segments; `advanced` covers advanced segments. Segment IDs alone cannot distinguish the two. Returned when you get or update a single campaign. Omitted from list and create responses, for campaigns that send to the whole audience, and for older campaigns saved before segment types were recorded. Read-only: `PATCH` takes `segments` and `excluded_segments`, keeps the type of IDs already on the campaign, and adds new IDs (and IDs on older campaigns) as `regular`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub campaign_segments: Option<SmsCampaignCampaignSegments>,
     /// A list of link types and descriptions for the API schema documents.
     #[serde(rename = "_links")]
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -86,6 +105,7 @@ pub struct SmsCampaignBuilder {
     folder_id: Option<String>,
     segments: Option<Vec<i64>>,
     excluded_segments: Option<Vec<i64>>,
+    campaign_segments: Option<SmsCampaignCampaignSegments>,
     links: Option<Vec<SmsCampaignLinksItem>>,
 }
 
@@ -165,6 +185,11 @@ impl SmsCampaignBuilder {
         self
     }
 
+    pub fn campaign_segments(mut self, value: SmsCampaignCampaignSegments) -> Self {
+        self.campaign_segments = Some(value);
+        self
+    }
+
     pub fn links(mut self, value: Vec<SmsCampaignLinksItem>) -> Self {
         self.links = Some(value);
         self
@@ -188,6 +213,7 @@ impl SmsCampaignBuilder {
             folder_id: self.folder_id,
             segments: self.segments,
             excluded_segments: self.excluded_segments,
+            campaign_segments: self.campaign_segments,
             links: self.links,
         })
     }
