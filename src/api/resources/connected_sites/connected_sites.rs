@@ -1,5 +1,22 @@
+// Copyright © 2026 Intuit Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// SPDX-License-Identifier: Apache-2.0
+
 use crate::api::*;
 use crate::{ApiError, ClientConfig, HttpClient, QueryBuilder, RequestOptions};
+use crate::{AsyncPaginator, PaginationResult};
 use reqwest::Method;
 
 pub struct ConnectedSitesClient {
@@ -64,14 +81,135 @@ impl ConnectedSitesClient {
                 "3.0/connected-sites",
                 None,
                 QueryBuilder::new()
-                    .string_array("fields", request.fields.clone())
-                    .string_array("exclude_fields", request.exclude_fields.clone())
+                    .string("fields", {
+                        let joined = request
+                            .fields
+                            .iter()
+                            .flatten()
+                            .map(|value| value.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        if joined.is_empty() {
+                            None
+                        } else {
+                            Some(joined)
+                        }
+                    })
+                    .string("exclude_fields", {
+                        let joined = request
+                            .exclude_fields
+                            .iter()
+                            .flatten()
+                            .map(|value| value.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        if joined.is_empty() {
+                            None
+                        } else {
+                            Some(joined)
+                        }
+                    })
                     .int("count", request.count.clone())
                     .int("offset", request.offset.clone())
                     .build(),
                 options,
             )
             .await
+    }
+
+    pub async fn list_paginated(
+        &self,
+        request: &ConnectedSitesListQueryRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<AsyncPaginator<serde_json::Value>, ApiError> {
+        let http_client = std::sync::Arc::new(self.http_client.clone());
+        let base_query_params = QueryBuilder::new()
+            .string("fields", {
+                let joined = request
+                    .fields
+                    .iter()
+                    .flatten()
+                    .map(|value| value.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",");
+                if joined.is_empty() {
+                    None
+                } else {
+                    Some(joined)
+                }
+            })
+            .string("exclude_fields", {
+                let joined = request
+                    .exclude_fields
+                    .iter()
+                    .flatten()
+                    .map(|value| value.to_string())
+                    .collect::<Vec<_>>()
+                    .join(",");
+                if joined.is_empty() {
+                    None
+                } else {
+                    Some(joined)
+                }
+            })
+            .int("count", request.count.clone())
+            .build();
+        let options_clone = options.clone();
+
+        AsyncPaginator::new(
+            http_client,
+            move |client, page_token| {
+                let mut query_params: Vec<(String, String)> =
+                    base_query_params.clone().unwrap_or_default();
+
+                // Use page_token as offset/page number (start from 0 if None)
+                let current_page = page_token.unwrap_or_else(|| "0".to_string());
+                query_params.push(("offset".to_string(), current_page.clone()));
+
+                let options_for_request = options_clone.clone();
+
+                // Clone captured variables to move into the async block
+
+                Box::pin(async move {
+                    let raw_response = client
+                        .execute_request_raw::<serde_json::Value>(
+                            Method::GET,
+                            "3.0/connected-sites",
+                            None,
+                            Some(query_params),
+                            options_for_request,
+                        )
+                        .await?;
+                    let response = raw_response.body;
+
+                    // Extract pagination info from response
+                    // Generic field extraction for offset pagination
+                    let items: Vec<serde_json::Value> = response
+                        .get("sites")
+                        .and_then(|v| v.as_array())
+                        .map(|arr| arr.clone())
+                        .unwrap_or_default();
+
+                    let has_next_page = !items.is_empty();
+                    let next_cursor: Option<String> = if has_next_page {
+                        let current_offset: i64 = current_page.parse().unwrap_or(0);
+                        Some((current_offset + 1).to_string())
+                    } else {
+                        None
+                    };
+
+                    Ok(PaginationResult {
+                        items,
+                        next_cursor,
+                        has_next_page,
+                        response: Some(response),
+                        status_code: raw_response.status_code,
+                        headers: raw_response.headers,
+                    })
+                })
+            },
+            None, // Start with page 0
+        )
     }
 
     /// Create a new Mailchimp connected site.
@@ -102,6 +240,7 @@ impl ConnectedSitesClient {
     ///             &CreateConnectedSitesRequest {
     ///                 domain: "example.com".to_string(),
     ///                 foreign_id: "MC001".to_string(),
+    ///                 list_id: None,
     ///             },
     ///             None,
     ///         )
@@ -174,8 +313,34 @@ impl ConnectedSitesClient {
                 &format!("3.0/connected-sites/{}", connected_site_id),
                 None,
                 QueryBuilder::new()
-                    .string_array("fields", request.fields.clone())
-                    .string_array("exclude_fields", request.exclude_fields.clone())
+                    .string("fields", {
+                        let joined = request
+                            .fields
+                            .iter()
+                            .flatten()
+                            .map(|value| value.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        if joined.is_empty() {
+                            None
+                        } else {
+                            Some(joined)
+                        }
+                    })
+                    .string("exclude_fields", {
+                        let joined = request
+                            .exclude_fields
+                            .iter()
+                            .flatten()
+                            .map(|value| value.to_string())
+                            .collect::<Vec<_>>()
+                            .join(",");
+                        if joined.is_empty() {
+                            None
+                        } else {
+                            Some(joined)
+                        }
+                    })
                     .build(),
                 options,
             )
@@ -227,6 +392,58 @@ impl ConnectedSitesClient {
             .await
     }
 
+    /// Update a connected site. Only `list_id` can be updated. If the Mailchimp tracking pixel is enabled, its settings are refreshed to use the new list. If that refresh fails, the `list_id` change is kept and an error is returned; retrying the request is safe.
+    ///
+    /// # Arguments
+    ///
+    /// * `connected_site_id` - The unique identifier for the site.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// JSON response from the API
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use mailchimp_marketing::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = MailchimpClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .connected_sites
+    ///         .patch_connected_sites_id(
+    ///             &"connected_site_id".to_string(),
+    ///             &PatchConnectedSitesIdRequest {
+    ///                 list_id: "1a2df69511".to_string(),
+    ///             },
+    ///             None,
+    ///         )
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn patch_connected_sites_id(
+        &self,
+        connected_site_id: &str,
+        request: &PatchConnectedSitesIdRequest,
+        options: Option<RequestOptions>,
+    ) -> Result<ConnectedSite, ApiError> {
+        self.http_client
+            .execute_request(
+                Method::PATCH,
+                &format!("3.0/connected-sites/{}", connected_site_id),
+                Some(serde_json::to_value(request).map_err(ApiError::Serialization)?),
+                None,
+                options,
+            )
+            .await
+    }
+
     /// Verify that the connected sites script has been installed, either via the script URL or fragment.
     ///
     /// # Arguments
@@ -266,6 +483,102 @@ impl ConnectedSitesClient {
                 Method::POST,
                 &format!(
                     "3.0/connected-sites/{}/actions/verify-script-installation",
+                    connected_site_id
+                ),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Enable the Mailchimp tracking pixel for a connected site. The connected site should have an associated list (`list_id`, set when creating or updating the connected site); enabling may fail with a 400 error if no list is associated.
+    ///
+    /// # Arguments
+    ///
+    /// * `connected_site_id` - The unique identifier for the site.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use mailchimp_marketing::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = MailchimpClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .connected_sites
+    ///         .post_connected_sites_id_actions_enable_pixel(&"connected_site_id".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn post_connected_sites_id_actions_enable_pixel(
+        &self,
+        connected_site_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!(
+                    "3.0/connected-sites/{}/actions/enable-pixel",
+                    connected_site_id
+                ),
+                None,
+                None,
+                options,
+            )
+            .await
+    }
+
+    /// Disable the Mailchimp tracking pixel for a connected site.
+    ///
+    /// # Arguments
+    ///
+    /// * `connected_site_id` - The unique identifier for the site.
+    /// * `options` - Additional request options such as headers, timeout, etc.
+    ///
+    /// # Returns
+    ///
+    /// Empty response
+    ///
+    /// # Examples
+    ///
+    /// ```no_run
+    /// use mailchimp_marketing::prelude::*;
+    ///
+    /// #[tokio::main]
+    /// async fn main() {
+    ///     let config = ClientConfig {
+    ///         token: Some("<token>".to_string()),
+    ///         ..Default::default()
+    ///     };
+    ///     let client = MailchimpClient::new(config).expect("Failed to build client");
+    ///     client
+    ///         .connected_sites
+    ///         .post_connected_sites_id_actions_disable_pixel(&"connected_site_id".to_string(), None)
+    ///         .await;
+    /// }
+    /// ```
+    pub async fn post_connected_sites_id_actions_disable_pixel(
+        &self,
+        connected_site_id: &str,
+        options: Option<RequestOptions>,
+    ) -> Result<(), ApiError> {
+        self.http_client
+            .execute_request(
+                Method::POST,
+                &format!(
+                    "3.0/connected-sites/{}/actions/disable-pixel",
                     connected_site_id
                 ),
                 None,
