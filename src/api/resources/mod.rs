@@ -1,3 +1,19 @@
+// Copyright © 2026 Intuit Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// SPDX-License-Identifier: Apache-2.0
+
 //! Service clients and API endpoints
 //!
 //! This module contains client implementations for:
@@ -5,13 +21,15 @@
 //! - **root**
 //! - **AccountExports**
 //! - **ActivityFeed**
+//! - **Audiences**
+//! - **Segments**
 //! - **AuthorizedApps**
 //! - **automations**
 //! - **BatchWebhooks**
 //! - **batches**
 //! - **CampaignFolders**
 //! - **campaigns**
-//! - **ConnectedSites**
+//! - **connected-sites**
 //! - **conversations**
 //! - **CustomerJourneys**
 //! - **ecommerce**
@@ -34,6 +52,7 @@ use crate::{ApiError, ClientConfig};
 
 pub mod account_exports;
 pub mod activity_feed;
+pub mod audiences;
 pub mod authorized_apps;
 pub mod automations;
 pub mod batch_webhooks;
@@ -54,6 +73,7 @@ pub mod reports;
 pub mod root;
 pub mod search_campaigns;
 pub mod search_members;
+pub mod segments;
 pub mod sms_campaigns;
 pub mod surveys;
 pub mod template_folders;
@@ -64,6 +84,8 @@ pub struct MailchimpClient {
     pub root: RootClient,
     pub account_exports: AccountExportsClient,
     pub activity_feed: ActivityFeedClient,
+    pub audiences: AudiencesClient,
+    pub segments: SegmentsClient,
     pub authorized_apps: AuthorizedAppsClient,
     pub automations: AutomationsClient,
     pub batch_webhooks: BatchWebhooksClient,
@@ -97,6 +119,8 @@ impl MailchimpClient {
             root: RootClient::new(config.clone())?,
             account_exports: AccountExportsClient::new(config.clone())?,
             activity_feed: ActivityFeedClient::new(config.clone())?,
+            audiences: AudiencesClient::new(config.clone())?,
+            segments: SegmentsClient::new(config.clone())?,
             authorized_apps: AuthorizedAppsClient::new(config.clone())?,
             automations: AutomationsClient::new(config.clone())?,
             batch_webhooks: BatchWebhooksClient::new(config.clone())?,
@@ -127,6 +151,7 @@ impl MailchimpClient {
 
 pub use account_exports::AccountExportsClient;
 pub use activity_feed::ActivityFeedClient;
+pub use audiences::AudiencesClient;
 pub use authorized_apps::AuthorizedAppsClient;
 pub use automations::AutomationsClient;
 pub use batch_webhooks::BatchWebhooksClient;
@@ -147,6 +172,7 @@ pub use reports::ReportsClient;
 pub use root::RootClient;
 pub use search_campaigns::SearchCampaignsClient;
 pub use search_members::SearchMembersClient;
+pub use segments::SegmentsClient;
 pub use sms_campaigns::SmsCampaignsClient;
 pub use surveys::SurveysClient;
 pub use template_folders::TemplateFoldersClient;

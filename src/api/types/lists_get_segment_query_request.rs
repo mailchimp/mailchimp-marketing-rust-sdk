@@ -1,8 +1,24 @@
+// Copyright © 2026 Intuit Inc.
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+//
+// SPDX-License-Identifier: Apache-2.0
+
 pub use crate::prelude::*;
 
 /// Query parameters for get-segment
 #[derive(Debug, Clone, Serialize, Deserialize, Default, PartialEq, Eq, Hash)]
-pub struct GetSegmentQueryRequest {
+pub struct ListsGetSegmentQueryRequest {
     /// A comma-separated list of fields to return. Reference parameters of sub-objects with dot notation.
     #[serde(default)]
     pub fields: Vec<Option<String>>,
@@ -20,15 +36,15 @@ pub struct GetSegmentQueryRequest {
     pub include_unsubscribed: Option<bool>,
 }
 
-impl GetSegmentQueryRequest {
-    pub fn builder() -> GetSegmentQueryRequestBuilder {
-        <GetSegmentQueryRequestBuilder as Default>::default()
+impl ListsGetSegmentQueryRequest {
+    pub fn builder() -> ListsGetSegmentQueryRequestBuilder {
+        <ListsGetSegmentQueryRequestBuilder as Default>::default()
     }
 }
 
 #[derive(Clone, PartialEq, Default, Debug)]
 #[non_exhaustive]
-pub struct GetSegmentQueryRequestBuilder {
+pub struct ListsGetSegmentQueryRequestBuilder {
     fields: Option<Vec<Option<String>>>,
     exclude_fields: Option<Vec<Option<String>>>,
     include_cleaned: Option<bool>,
@@ -36,7 +52,7 @@ pub struct GetSegmentQueryRequestBuilder {
     include_unsubscribed: Option<bool>,
 }
 
-impl GetSegmentQueryRequestBuilder {
+impl ListsGetSegmentQueryRequestBuilder {
     pub fn fields(mut self, value: Vec<Option<String>>) -> Self {
         self.fields = Some(value);
         self
@@ -62,12 +78,12 @@ impl GetSegmentQueryRequestBuilder {
         self
     }
 
-    /// Consumes the builder and constructs a [`GetSegmentQueryRequest`].
+    /// Consumes the builder and constructs a [`ListsGetSegmentQueryRequest`].
     /// This method will fail if any of the following fields are not set:
-    /// - [`fields`](GetSegmentQueryRequestBuilder::fields)
-    /// - [`exclude_fields`](GetSegmentQueryRequestBuilder::exclude_fields)
-    pub fn build(self) -> Result<GetSegmentQueryRequest, BuildError> {
-        Ok(GetSegmentQueryRequest {
+    /// - [`fields`](ListsGetSegmentQueryRequestBuilder::fields)
+    /// - [`exclude_fields`](ListsGetSegmentQueryRequestBuilder::exclude_fields)
+    pub fn build(self) -> Result<ListsGetSegmentQueryRequest, BuildError> {
+        Ok(ListsGetSegmentQueryRequest {
             fields: self
                 .fields
                 .ok_or_else(|| BuildError::missing_field("fields"))?,
