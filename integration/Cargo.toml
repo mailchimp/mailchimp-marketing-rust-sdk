@@ -1,0 +1,17 @@
+[package]
+name = "mailchimp_marketing_integration_tests"
+version = "0.0.0"
+edition = "2021"
+description = "Integration tests that install the packaged SDK and call the live Mailchimp Marketing API."
+publish = false
+
+# Keep this crate out of any workspace above it.
+[workspace]
+
+[dependencies]
+
+[dev-dependencies]
+# The crate that `cargo package` produced, extracted by run.sh.
+mailchimp_marketing = { path = "sdk" }
+md5 = "0.7"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
