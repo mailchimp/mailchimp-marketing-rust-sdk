@@ -209,6 +209,20 @@ async fn run_steps(
     })
     .await?;
 
+    step("GET /3.0/lists/{list_id}", async {
+        let list = api(
+            client
+                .lists
+                .get(&state.list_id, &ListsGetQueryRequest::default(), None)
+                .await,
+        )?;
+        check(
+            list.id.as_deref() == Some(state.list_id.as_str()),
+            format!("id = {:?}, want {:?}", list.id, state.list_id),
+        )
+    })
+    .await?;
+
     step("POST /3.0/lists/{list_id}/members", async {
         let request = CreateMemberListsRequest::builder()
             .email_address(member_email)
