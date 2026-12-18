@@ -1,0 +1,4 @@
+# The extracted SDK package, build output and lock file
+sdk/
+target/
+Cargo.lock
